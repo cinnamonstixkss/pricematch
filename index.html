@@ -1,91 +1,719 @@
 
-async function search() {
-  const q = document.getElementById("query").value.trim();
-  const results = document.getElementById("results");
-  const status = document.getElementById("searchStatus");
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hamilton Price Match</title>
+<style>
+:root {
+  --accent:#176b45;
+  --soft:#e8f5ed;
+  --bg:#f4f7f4;
+  --line:#dce6df;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:#19251e;
+  font:15px system-ui,Arial,sans-serif;
+}
+header{
+  background:var(--accent);color:white;
+  padding:25px;text-align:center;
+}
+header h1{margin:0;font-size:25px}
+header p{margin:5px 0 0;opacity:.85}
+main{max-width:1050px;margin:auto;padding:18px}
+.card{
+  background:white;border:1px solid var(--line);
+  border-radius:15px;padding:18px;margin-bottom:16px;
+}
+h2{font-size:19px;margin:0 0 14px}
+button,select,input{font:inherit}
+button{
+  border:0;border-radius:9px;padding:10px 14px;
+  cursor:pointer;font-weight:650;
+}
+.primary{background:var(--accent);color:white}
+.secondary{background:var(--soft);color:var(--accent)}
+.store-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.store-buttons button{
+  background:#edf1ed;color:#25352b;
+}
+.store-buttons button.active{
+  background:var(--accent);color:white;
+}
+input,select{
+  width:100%;padding:11px;border:1px solid #cbd7ce;
+  border-radius:9px;background:white;
+}
+label{font-weight:650;font-size:13px;color:#536158}
+.field{margin:12px 0}
+.grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.search-row{display:flex;gap:8px}
+.search-row input{flex:1;min-width:0}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.chips button{
+  background:#f0f4f0;color:#405046;
+  border:1px solid var(--line);font-size:13px;
+}
+.results{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin-top:14px;
+}
+.product{
+  display:grid;grid-template-columns:75px 1fr;
+  gap:12px;border:1px solid var(--line);
+  border-radius:12px;padding:10px;min-width:0;
+}
+.product img{
+  width:75px;height:75px;object-fit:contain;
+  background:#f2f5f2;border-radius:8px;
+}
+.product h3{font-size:14px;margin:2px 0}
+.muted{font-size:12px;color:#728078}
+.empty{
+  grid-column:1/-1;text-align:center;
+  padding:22px;border:1px dashed var(--line);
+  border-radius:12px;color:#68776d;
+}
+.checks{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:9px;
+}
+.checks label{
+  display:flex;gap:8px;align-items:center;
+  border:1px solid var(--line);padding:9px;border-radius:9px;
+}
+.checks input{width:auto}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a{color:var(--accent);font-weight:650}
+.warning{
+  background:#fff5f2;border:1px solid #efd8d1;
+  border-radius:10px;padding:12px;margin-top:12px;
+}
+.price-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+}
+.savings{
+  background:var(--soft);padding:14px;
+  border-radius:10px;margin-top:10px;
+}
+.savings strong{font-size:23px;color:var(--accent)}
+.saved-item{
+  border:1px solid var(--line);padding:12px;
+  border-radius:10px;margin:8px 0;
+}
+.saved-item h3{margin:0 0 5px;font-size:15px}
+.proof{display:none;max-width:800px;margin:auto;padding:25px}
+.proof-item{
+  border-bottom:1px solid #ccc;padding:14px 0;
+  break-inside:avoid;
+}
+footer{text-align:center;padding:25px;color:#77847b;font-size:12px}
+@media(max-width:650px){
+  main{padding:12px}
+  .grid,.results,.price-grid{grid-template-columns:1fr}
+  .search-row{flex-direction:column}
+}
+@media print{
+  header,.app,footer{display:none!important}
+  .proof{display:block!important}
+  .proof button{display:none}
+}
+</style>
+</head>
+<body>
 
-  if (!q) {
-    results.innerHTML = '<div class="empty">Type an item to search.</div>';
-    status.textContent = "";
+<header>
+  <h1>Hamilton Price Match</h1>
+  <p>Compare prices. Find deals. Save at checkout.</p>
+</header>
+
+<main class="app">
+
+<section class="card">
+  <h2>Choose your store</h2>
+  <div class="store-buttons">
+    <button class="active" data-store="nofrills">No Frills</button>
+    <button data-store="homedepot">Home Depot</button>
+    <button data-store="rona">RONA</button>
+    <button data-store="homehardware">Home Hardware</button>
+  </div>
+
+  <div class="grid">
+    <div class="field">
+      <label>Hamilton branch / area</label>
+      <select id="branch">
+        <option>Barton St</option>
+        <option>Upper James</option>
+        <option>Rymal Rd</option>
+        <option>Ancaster</option>
+        <option>Dundas</option>
+        <option>Stoney Creek</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Postal code</label>
+      <input id="postal" placeholder="L8P 1A1">
+    </div>
+  </div>
+  <p id="policy" class="muted"></p>
+</section>
+
+<section class="card">
+  <h2>Search for any item</h2>
+  <div class="search-row">
+    <input id="query" placeholder="Search milk, drill, shampoo..." type="search">
+    <button class="primary" id="searchButton">Search</button>
+  </div>
+
+  <div class="chips">
+    <button data-q="Milk">Milk</button>
+    <button data-q="Coffee">Coffee</button>
+    <button data-q="Paper towels">Paper towels</button>
+    <button data-q="Laundry detergent">Laundry detergent</button>
+    <button data-q="Cordless drill">Cordless drill</button>
+  </div>
+
+  <p id="searchStatus" class="muted" aria-live="polite"></p>
+  <div id="results" class="results">
+    <div class="empty">Type an item to begin searching.</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Accepted competitors</h2>
+  <div id="competitors" class="checks"></div>
+  <div class="warning">
+    <strong>Excluded / not accepted</strong>
+    <p id="excluded"></p>
+  </div>
+  <p class="muted">
+    Policies vary by franchise, dealer and branch.
+    Confirm eligibility with your local store.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Store and flyer searches</h2>
+  <div id="storeLinks" class="links"></div>
+</section>
+
+<section class="card">
+  <h2>Compare prices</h2>
+
+  <div class="field">
+    <label>Item name</label>
+    <input id="itemName" placeholder="Product name">
+  </div>
+
+  <div class="price-grid">
+    <div class="field">
+      <label>Your store price ($)</label>
+      <input id="ourPrice" type="number" min="0" step=".01">
+    </div>
+    <div class="field">
+      <label>Competitor price ($)</label>
+      <input id="theirPrice" type="number" min="0" step=".01">
+    </div>
+    <div class="field">
+      <label>Competitor</label>
+      <select id="competitorName"></select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Competitor product link</label>
+    <input id="competitorUrl" type="url" placeholder="https://...">
+  </div>
+
+  <div id="savings" class="savings">
+    Enter both prices to calculate savings.
+  </div>
+
+  <button class="primary" id="addButton">
+    + Add to checkout list
+  </button>
+  <p id="saveStatus" class="muted"></p>
+</section>
+
+<section class="card">
+  <h2>Checkout list</h2>
+  <div id="savedList">
+    <div class="empty">No saved items yet.</div>
+  </div>
+  <button class="primary" id="proofButton">
+    Open Cashier Proof
+  </button>
+</section>
+
+</main>
+
+<section class="proof" id="proof">
+  <h1>Cashier Price-Match Proof</h1>
+  <p id="proofBranch"></p>
+  <div id="proofItems"></div>
+  <p class="muted">
+    Prices are customer-entered and must be verified by the cashier.
+    Price matching is subject to current store policy.
+  </p>
+  <button onclick="window.print()">Print / Save PDF</button>
+  <button onclick="backToApp()">Back</button>
+</section>
+
+<footer>
+  Independent Hamilton comparison helper. Not affiliated with listed retailers.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const stores = {
+  nofrills:{
+    name:"No Frills",
+    color:"#176b45",
+    soft:"#e8f5ed",
+    accepted:["Food Basics","FreshCo","Fortinos","Metro","Sobeys","Walmart"],
+    optional:["Real Canadian Superstore","Giant Tiger"],
+    excluded:"Costco, online-only sellers, and independent or specialty stores outside the franchise-approved trade area.",
+    policy:"Each No Frills franchise chooses its own local competitor list."
+  },
+  homedepot:{
+    name:"The Home Depot Canada",
+    color:"#e87519",
+    soft:"#fff0e3",
+    accepted:["RONA","Home Hardware","Canadian Tire","Walmart","Best Buy","Amazon.ca","Local tool rental"],
+    optional:[],
+    excluded:"Costco, eBay, US websites and third-party marketplace sellers. Amazon must be shipped and sold directly by Amazon.",
+    policy:"Local brick-and-mortar competitors and qualifying Canadian online retailers may be eligible."
+  },
+  rona:{
+    name:"RONA",
+    color:"#14549a",
+    soft:"#e8f0fb",
+    accepted:["The Home Depot","Home Hardware","Canadian Tire","Walmart","Best Buy","Amazon.ca","Local hardware stores"],
+    optional:[],
+    excluded:"Costco, wholesalers, liquidation outlets, clearance outlets and third-party sellers.",
+    policy:"Physical competitors generally need to be within 25 km for in-store matching. Online competitors must ship to your address."
+  },
+  homehardware:{
+    name:"Home Hardware",
+    color:"#c52d32",
+    soft:"#fcebed",
+    accepted:["Canadian Tire","The Home Depot","RONA","Walmart","Local hardware stores"],
+    optional:[],
+    excluded:"Retailers outside the dealer's immediate trading area and competitors not approved by the dealer.",
+    policy:"Home Hardware dealers independently decide their accepted local competitors."
+  }
+};
+
+let currentStore = "nofrills";
+let products = [];
+let saved = [];
+let searchTimer;
+let searchVersion = 0;
+
+const fallback =
+"data:image/svg+xml," + encodeURIComponent(
+'<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="150" height="150" fill="#edf2ed"/><text x="75" y="80" text-anchor="middle" font-size="13" fill="#667">No image</text></svg>'
+);
+
+const enc = value => encodeURIComponent(value.trim());
+
+function money(value){
+  return Number.isFinite(value)
+    ? value.toLocaleString("en-CA",{style:"currency",currency:"CAD"})
+    : "—";
+}
+
+function setStore(store){
+  currentStore = store;
+  const s = stores[store];
+
+  document.documentElement.style.setProperty("--accent",s.color);
+  document.documentElement.style.setProperty("--soft",s.soft);
+
+  document.querySelectorAll("[data-store]").forEach(btn=>{
+    btn.classList.toggle("active",btn.dataset.store===store);
+  });
+
+  $("policy").textContent = s.policy;
+  $("excluded").textContent = s.excluded;
+
+  renderCompetitors();
+  renderLinks();
+  renderCompetitorSelect();
+}
+
+function renderCompetitors(){
+  const s = stores[currentStore];
+  const all = [...s.accepted,...s.optional];
+
+  $("competitors").innerHTML = all.map((name,i)=>`
+    <label>
+      <input type="checkbox" data-competitor="${name}"
+      ${i<s.accepted.length?"checked":""}>
+      ${name}
+    </label>
+  `).join("");
+}
+
+function acceptedCompetitors(){
+  return [...document.querySelectorAll("[data-competitor]:checked")]
+    .map(el=>el.dataset.competitor);
+}
+
+function renderCompetitorSelect(){
+  const names = acceptedCompetitors();
+
+  $("competitorName").innerHTML = names.length
+    ? names.map(n=>`<option>${n}</option>`).join("")
+    : '<option value="">None selected</option>';
+}
+
+function renderLinks(){
+  const q = $("query").value.trim() || $("itemName").value.trim() || "item";
+  const s = stores[currentStore];
+
+  const urls = {
+    "Food Basics":`https://www.foodbasics.ca/search?filter=${enc(q)}`,
+    "FreshCo":`https://freshco.com/search/?q=${enc(q)}`,
+    "Fortinos":`https://www.fortinos.ca/search?search-bar=${enc(q)}`,
+    "Metro":`https://www.metro.ca/en/online-grocery/search?filter=${enc(q)}`,
+    "Sobeys":`https://www.sobeys.com/en/search/?q=${enc(q)}`,
+    "Walmart":`https://www.walmart.ca/search?q=${enc(q)}`,
+    "Real Canadian Superstore":`https://www.realcanadiansuperstore.ca/search?search-bar=${enc(q)}`,
+    "Giant Tiger":`https://www.gianttiger.com/search?q=${enc(q)}`,
+    "RONA":`https://www.rona.ca/en/search?query=${enc(q)}`,
+    "The Home Depot":`https://www.homedepot.ca/search?q=${enc(q)}`,
+    "Home Hardware":`https://www.homehardware.ca/en/search?q=${enc(q)}`,
+    "Canadian Tire":`https://www.canadiantire.ca/en/search-results.html?q=${enc(q)}`,
+    "Best Buy":`https://www.bestbuy.ca/en-ca/search?search=${enc(q)}`,
+    "Amazon.ca":`https://www.amazon.ca/s?k=${enc(q)}`,
+    "Local tool rental":`https://www.google.com/search?q=${enc(q+" tool rental Hamilton Ontario")}`,
+    "Local hardware stores":`https://www.google.com/search?q=${enc(q+" hardware store Hamilton Ontario")}`
+  };
+
+  const names = [...s.accepted,...s.optional];
+
+  const links = names.map(n=>
+    `<a href="${urls[n]}" target="_blank" rel="noopener">${n} ↗</a>`
+  );
+
+  links.push(
+    `<a href="https://flipp.com/search?q=${enc(q)}" target="_blank" rel="noopener">Flipp flyers ↗</a>`
+  );
+
+  links.push(
+    `<a href="https://www.google.com/search?tbm=shop&q=${enc(q)}" target="_blank" rel="noopener">Google Shopping ↗</a>`
+  );
+
+  $("storeLinks").innerHTML = links.join("");
+}
+
+function productCard(p,index){
+  return `
+  <article class="product">
+    <img src="${p.thumbnail||fallback}"
+      onerror="this.onerror=null;this.src='${fallback}'"
+      alt="">
+    <div>
+      <h3>${p.title||"Unknown product"}</h3>
+      <div class="muted">${p.brand||p.category||""}</div>
+      <button class="secondary" data-pick="${index}">
+        Use item
+      </button>
+    </div>
+  </article>`;
+}
+
+async function getJSON(url){
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),6500);
+
+  try{
+    const response = await fetch(url,{signal:controller.signal});
+    if(!response.ok) throw new Error("Request failed");
+    return await response.json();
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+async function search(){
+  const q = $("query").value.trim();
+  const version = ++searchVersion;
+
+  if(!q){
+    $("results").innerHTML =
+      '<div class="empty">Type an item to search.</div>';
+    $("searchStatus").textContent = "";
+    renderLinks();
     return;
   }
 
-  status.textContent = "Searching...";
-  results.innerHTML = '<div class="empty">Loading products...</div>';
-
-  const searchUrl = encodeURIComponent(q);
-
-  const sources = [
-    fetch(`https://dummyjson.com/products/search?q=${searchUrl}&limit=12`)
-      .then(r => {
-        if (!r.ok) throw new Error("Product API unavailable");
-        return r.json();
-      })
-      .then(data => data.products || [])
-      .catch(() => []),
-
-    fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${searchUrl}&json=1&page_size=12`)
-      .then(r => {
-        if (!r.ok) throw new Error("Food API unavailable");
-        return r.json();
-      })
-      .then(data => (data.products || []).map(p => ({
-        title: p.product_name,
-        brand: p.brands || "Grocery",
-        thumbnail: p.image_front_small_url || ""
-      })).filter(p => p.title))
-      .catch(() => [])
-  ];
-
-  const data = await Promise.all(sources);
-
-  const products = data.flat();
-  const unique = [...new Map(
-    products.map(p => [p.title?.toLowerCase(), p])
-  ).values()];
-
-  if (unique.length) {
-    results.innerHTML = unique.map(p => `
-      <article class="product">
-        <img
-          src="${p.thumbnail || ''}"
-          onerror="this.onerror=null;this.src='${fallback}'"
-          alt=""
-        >
-        <div>
-          <h3>${p.title || "Unknown product"}</h3>
-          <div class="meta">${p.brand || p.category || ""}</div>
-          <button class="secondary"
-            onclick="document.getElementById('itemName').value=${JSON.stringify(p.title || '')}">
-            Use this item
-          </button>
-        </div>
-      </article>
-    `).join("");
-
-    status.textContent = `${unique.length} products found.`;
-  } else {
-    results.innerHTML = `
-      <div class="empty">
-        No catalogue results. Search manually:
-        <p>
-          <a target="_blank"
-             href="https://www.google.com/search?tbm=shop&q=${searchUrl}">
-             Google Shopping
-          </a>
-        </p>
-        <p>
-          <a target="_blank"
-             href="https://flipp.com/search?q=${searchUrl}">
-             Flipp Flyers
-          </a>
-        </p>
-      </div>
-    `;
-
-    status.textContent =
-      "Product APIs unavailable or no matches found.";
-  }
+  $("searchStatus").textContent = "Searching catalogues...";
+  $("results").innerHTML =
+    '<div class="empty">Loading products...</div>';
 
   renderLinks();
+
+  const encoded = enc(q);
+
+  const [general,food] = await Promise.all([
+    getJSON(`https://dummyjson.com/products/search?q=${encoded}&limit=12`)
+      .then(d=>(d.products||[]).map(p=>({
+        title:p.title,
+        brand:p.brand||"General merchandise",
+        category:p.category,
+        thumbnail:p.thumbnail
+      })))
+      .catch(()=>[]),
+
+    getJSON(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encoded}&json=1&page_size=12`)
+      .then(d=>(d.products||[])
+        .filter(p=>p.product_name)
+        .map(p=>({
+          title:p.product_name,
+          brand:p.brands||"Grocery",
+          thumbnail:p.image_front_small_url||p.image_url||""
+        })))
+      .catch(()=>[])
+  ]);
+
+  if(version!==searchVersion) return;
+
+  const unique = new Map();
+
+  [...general,...food].forEach(p=>{
+    const key = p.title?.toLowerCase();
+    if(key && !unique.has(key)) unique.set(key,p);
+  });
+
+  products = [...unique.values()];
+
+  if(products.length){
+    $("results").innerHTML = products
+      .map(productCard).join("");
+
+    $("searchStatus").textContent =
+      `${products.length} products found.`;
+  }else{
+    $("results").innerHTML = `
+      <div class="empty">
+        <strong>No catalogue results found.</strong>
+        <p>You can still compare your item manually.</p>
+        <a target="_blank" href="https://www.google.com/search?tbm=shop&q=${encoded}">
+          Search Google Shopping
+        </a>
+        <p>
+        <a target="_blank" href="https://flipp.com/search?q=${encoded}">
+          Search Flipp flyers
+        </a>
+        </p>
+      </div>`;
+
+    $("searchStatus").textContent =
+      "Catalogue unavailable or no matching products.";
+  }
 }
+
+function scheduleSearch(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(search,300);
+}
+
+function updateSavings(){
+  const a = parseFloat($("ourPrice").value);
+  const b = parseFloat($("theirPrice").value);
+
+  if(!Number.isFinite(a)||!Number.isFinite(b)){
+    $("savings").textContent =
+      "Enter both prices to calculate savings.";
+    return;
+  }
+
+  const difference = a-b;
+
+  $("savings").innerHTML = difference>0
+    ? `Potential savings: <strong>${money(difference)}</strong>`
+    : difference===0
+      ? "Both prices are the same."
+      : "The competitor price is higher.";
+}
+
+function addItem(){
+  const name = $("itemName").value.trim();
+
+  if(!name){
+    $("saveStatus").textContent="Enter an item name first.";
+    return;
+  }
+
+  const our = parseFloat($("ourPrice").value);
+  const their = parseFloat($("theirPrice").value);
+
+  saved.push({
+    name,
+    our:Number.isFinite(our)?our:null,
+    their:Number.isFinite(their)?their:null,
+    competitor:$("competitorName").value,
+    url:$("competitorUrl").value.trim(),
+    store:stores[currentStore].name,
+    branch:$("branch").value,
+    postal:$("postal").value,
+    policy:stores[currentStore].policy
+  });
+
+  try{
+    localStorage.setItem("hamiltonMatches",JSON.stringify(saved));
+  }catch(e){}
+
+  renderSaved();
+  $("saveStatus").textContent="Item added!";
+}
+
+function renderSaved(){
+  $("savedList").innerHTML = saved.length
+    ? saved.map((item,i)=>`
+      <div class="saved-item">
+        <h3>${item.name}</h3>
+        <div class="muted">
+          ${item.store} · ${item.competitor}
+        </div>
+        <p>
+          Store: ${money(item.our)} |
+          Competitor: ${money(item.their)}
+        </p>
+        <button class="secondary" data-remove="${i}">
+          Remove
+        </button>
+      </div>
+    `).join("")
+    : '<div class="empty">No saved items yet.</div>';
+}
+
+function showProof(){
+  if(!saved.length){
+    alert("Add an item to your checkout list first.");
+    return;
+  }
+
+  $("proofBranch").textContent =
+    "Hamilton · "+$("branch").value+
+    ($("postal").value?" · "+$("postal").value:"");
+
+  $("proofItems").innerHTML = saved.map((item,i)=>`
+    <article class="proof-item">
+      <h2>${i+1}. ${item.name}</h2>
+      <p><b>Store:</b> ${item.store}</p>
+      <p><b>Store price:</b> ${money(item.our)}</p>
+      <p><b>Competitor:</b> ${item.competitor}</p>
+      <p><b>Competitor price:</b> ${money(item.their)}</p>
+      <p><b>Potential difference:</b>
+        ${item.our!==null&&item.their!==null
+          ?money(item.our-item.their):"Not calculated"}
+      </p>
+      <p><b>Competitor link:</b>
+        ${item.url?`<a href="${item.url}">${item.url}</a>`:"Not entered"}
+      </p>
+      <p><b>Branch:</b> ${item.branch}</p>
+      <p><b>Policy:</b> ${item.policy}</p>
+    </article>
+  `).join("");
+
+  document.querySelector(".app").style.display="none";
+  $("proof").style.display="block";
+  window.scrollTo(0,0);
+}
+
+function backToApp(){
+  $("proof").style.display="none";
+  document.querySelector(".app").style.display="block";
+  window.scrollTo(0,0);
+}
+
+// Store switching
+document.querySelectorAll("[data-store]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    setStore(btn.dataset.store);
+  });
+});
+
+// Search automatically while typing
+$("query").addEventListener("input",()=>{
+  scheduleSearch();
+  renderLinks();
+});
+
+$("searchButton").addEventListener("click",search);
+
+// Quick search chips
+document.querySelectorAll("[data-q]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    $("query").value=btn.dataset.q;
+    search();
+  });
+});
+
+// Select product
+$("results").addEventListener("click",e=>{
+  const button=e.target.closest("[data-pick]");
+  if(!button) return;
+
+  const product=products[Number(button.dataset.pick)];
+  if(product){
+    $("itemName").value=product.title;
+    $("query").value=product.title;
+    renderLinks();
+  }
+});
+
+// Competitor toggles
+$("competitors").addEventListener("change",renderCompetitorSelect);
+
+// Price calculations
+$("ourPrice").addEventListener("input",updateSavings);
+$("theirPrice").addEventListener("input",updateSavings);
+
+// Add checkout item
+$("addButton").addEventListener("click",addItem);
+
+// Remove checkout item
+$("savedList").addEventListener("click",e=>{
+  const button=e.target.closest("[data-remove]");
+  if(!button) return;
+
+  saved.splice(Number(button.dataset.remove),1);
+
+  try{
+    localStorage.setItem("hamiltonMatches",JSON.stringify(saved));
+  }catch(e){}
+
+  renderSaved();
+});
+
+// Cashier proof
+$("proofButton").addEventListener("click",showProof);
+
+// Restore saved items
+try{
+  const stored=JSON.parse(
+    localStorage.getItem("hamiltonMatches")||"[]"
+  );
+  if(Array.isArray(stored)) saved=stored;
+}catch(e){
+  saved=[];
+}
+
+// Initial setup
+setStore("nofrills");
+renderSaved();
+renderLinks();
+</script>
+</body>
+</html>
