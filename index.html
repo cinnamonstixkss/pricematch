@@ -1,0 +1,91 @@
+
+async function search() {
+  const q = document.getElementById("query").value.trim();
+  const results = document.getElementById("results");
+  const status = document.getElementById("searchStatus");
+
+  if (!q) {
+    results.innerHTML = '<div class="empty">Type an item to search.</div>';
+    status.textContent = "";
+    return;
+  }
+
+  status.textContent = "Searching...";
+  results.innerHTML = '<div class="empty">Loading products...</div>';
+
+  const searchUrl = encodeURIComponent(q);
+
+  const sources = [
+    fetch(`https://dummyjson.com/products/search?q=${searchUrl}&limit=12`)
+      .then(r => {
+        if (!r.ok) throw new Error("Product API unavailable");
+        return r.json();
+      })
+      .then(data => data.products || [])
+      .catch(() => []),
+
+    fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${searchUrl}&json=1&page_size=12`)
+      .then(r => {
+        if (!r.ok) throw new Error("Food API unavailable");
+        return r.json();
+      })
+      .then(data => (data.products || []).map(p => ({
+        title: p.product_name,
+        brand: p.brands || "Grocery",
+        thumbnail: p.image_front_small_url || ""
+      })).filter(p => p.title))
+      .catch(() => [])
+  ];
+
+  const data = await Promise.all(sources);
+
+  const products = data.flat();
+  const unique = [...new Map(
+    products.map(p => [p.title?.toLowerCase(), p])
+  ).values()];
+
+  if (unique.length) {
+    results.innerHTML = unique.map(p => `
+      <article class="product">
+        <img
+          src="${p.thumbnail || ''}"
+          onerror="this.onerror=null;this.src='${fallback}'"
+          alt=""
+        >
+        <div>
+          <h3>${p.title || "Unknown product"}</h3>
+          <div class="meta">${p.brand || p.category || ""}</div>
+          <button class="secondary"
+            onclick="document.getElementById('itemName').value=${JSON.stringify(p.title || '')}">
+            Use this item
+          </button>
+        </div>
+      </article>
+    `).join("");
+
+    status.textContent = `${unique.length} products found.`;
+  } else {
+    results.innerHTML = `
+      <div class="empty">
+        No catalogue results. Search manually:
+        <p>
+          <a target="_blank"
+             href="https://www.google.com/search?tbm=shop&q=${searchUrl}">
+             Google Shopping
+          </a>
+        </p>
+        <p>
+          <a target="_blank"
+             href="https://flipp.com/search?q=${searchUrl}">
+             Flipp Flyers
+          </a>
+        </p>
+      </div>
+    `;
+
+    status.textContent =
+      "Product APIs unavailable or no matches found.";
+  }
+
+  renderLinks();
+}
